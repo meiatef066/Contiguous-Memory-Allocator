@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="APP/style.css">
+    <title>Contiguous Memory Allocation</title>
+</head>
+<body>
+    <h1>Contiguous Memory Allocation Simulator</h1>
+    <p class="intro">
+        A program needs ONE unbroken block of memory. This simulator gives the <em>same</em> processes to four
+        placement strategies, so you can see how their choices differ.
+        <button type="button" id="loadExample">Load a ready-made example</button>
+    </p>
+
+    <details class="glossary">
+        <summary>New to this? Read this first</summary>
+        <dl>
+            <dt>Process</dt><dd>A program that asks for a number of bytes in memory.</dd>
+            <dt>Hole</dt><dd>A free block of memory. Free memory is split into holes between processes.</dd>
+            <dt>Dynamic (variable) allocation</dt><dd>Each process gets exactly the bytes it asks for.</dd>
+            <dt>Static (fixed) allocation</dt><dd>Memory is cut into equal partitions (the unit size) up front. One process per partition, even if it is smaller.</dd>
+            <dt>First / Best / Worst / Next fit</dt><dd>Four rules for choosing WHICH hole a new process goes into (see each card below).</dd>
+            <dt>Internal fragmentation</dt><dd>Bytes wasted INSIDE a partition because the process is smaller than it (static only).</dd>
+            <dt>External fragmentation</dt><dd>Free bytes that exist but are scattered in holes too small to be useful together (dynamic). Measured here as free memory minus the largest hole.</dd>
+            <dt>Compaction</dt><dd>When there is enough free memory in total but no single hole is big enough, all processes are slid together so the free space becomes one big hole.</dd>
+        </dl>
+    </details>
+
+    <!-- 1: Configure Memory -->
+    <section>
+        <h2>1. Memory</h2>
+        <p class="step-help">Choose how much memory there is and how it is divided.</p>
+        <label>Available memory (bytes)
+            <input type="number" id="totalMemory" min="1" placeholder="e.g. 1024">
+        </label>
+
+        <fieldset id="allocTypeGroup">
+            <legend>Allocation type</legend>
+            <label>
+                <input type="radio" name="allocType" value="dynamic">
+                Dynamic (variable partitions)
+            </label>
+            <label>
+                <input type="radio" name="allocType" value="static">
+                Static (fixed partitions)
+            </label>
+        </fieldset>
+
+        <div id="staticOptions" hidden>
+            <label>Unit size (bytes)
+                <input type="number" id="unitSize" min="1" placeholder="e.g. 128">
+            </label>
+        </div>
+
+        <button id="setMemory">Set Memory</button>
+        <p id="setupMessage" class="error" role="alert"></p>
+    </section>
+
+    <!-- 2: add / release processes -->
+    <section id="controls" hidden>
+        <h2>2. Processes</h2>
+        <p class="step-help">Add processes and release them to create holes. Every action is applied to all four strategies.</p>
+        <p id="tip" class="tip"></p>
+
+        <h3>Add Process</h3>
+        <form id="addForm">
+            <label>Process size (bytes)
+                <input type="number" id="processSize" min="1" placeholder="e.g. 100">
+            </label>
+            <button type="submit" id="addProcess">Add Process</button>
+            <span class="hint">Next process: <strong id="nextPid">P1</strong></span>
+        </form>
+
+        <h3>Release Process</h3>
+        <table id="processTable">
+            <thead>
+                <tr>
+                    <th>Process</th>
+                    <th>Size</th>
+                    <th>Placed in</th>
+                    <th></th>
+                </tr>
+            </thead>
+            <tbody id="processRows"></tbody>
+        </table>
+
+        <p id="message" role="status"></p>
+    </section>
+
+    <!-- 3: Memory visualization: one bar per strategy, all fed the same processes -->
+    <section id="state" hidden>
+        <h2>Memory map &mdash; strategy comparison</h2>
+        <p class="legend">
+            <span class="key process"></span>process
+            <span class="key waste"></span>wasted (internal fragmentation)
+            <span class="key hole"></span>free hole
+        </p>
+        <div id="strategyViews"></div>
+    </section>
+
+    <!-- 4: Logs and the report side by side -->
+    <div class="row">
+    <section id="logs" hidden>
+        <h2>Logs</h2>
+        <ul id="logList"></ul>
+    </section>
+
+    <!-- 5: Report: result comparison of the four strategies (filled by script.js) -->
+    <section id="report" hidden>
+        <h2>Memory Report Comparison</h2>
+        <div class="table-scroll">
+        <table id="reportTable">
+            <thead>
+                <tr>
+                    <th>Strategy</th>
+                    <th title="How many processes this strategy managed to fit">Processes placed</th>
+                    <th title="Total free bytes">Available memory</th>
+                    <th title="Bytes used by processes (including wasted space inside partitions)">Occupied memory</th>
+                    <th title="Number of free holes, followed by each hole size">Holes</th>
+                    <th id="compactHeader" title="Times memory had to be compacted so a process could be placed">Compactions needed</th>
+                    <th id="fragHeader">Fragmentation</th>
+                </tr>
+            </thead>
+            <tbody id="reportRows"></tbody>
+        </table>
+        </div>
+        <p id="reportNote" class="hint"></p>
+    </section>
+    </div>
+
+    <script src="APP/memory.js"></script>
+    <script src="APP/script.js"></script>
+</body>
+</html>
