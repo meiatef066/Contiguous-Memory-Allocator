@@ -1,0 +1,199 @@
+/* Soft "memory board" look: calm blue-green background with a faint grid of memory cells */
+body {
+    font-family: system-ui, sans-serif;
+    max-width: 1150px;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    color: #1f2d3a;
+    background-color: #e8f3f1;
+    background-image:
+        linear-gradient(rgba(60, 130, 130, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(60, 130, 130, 0.08) 1px, transparent 1px),
+        linear-gradient(160deg, #e8f3f1 0%, #e6eefa 100%);
+    background-size: 24px 24px, 24px 24px, auto;
+    background-attachment: fixed;
+    min-height: 100vh;
+    box-sizing: border-box;
+}
+
+h1 { color: #1d5c63; }
+
+section {
+    margin-bottom: 1.5rem;
+    padding: 1rem 1.2rem;
+    background: #ffffff;
+    border: 1px solid #cfe3e0;
+    border-radius: 12px;
+    box-shadow: 0 2px 8px rgba(29, 92, 99, 0.08);
+}
+
+button {
+    background: #2a9d8f;
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+button:hover { background: #21867a; }
+
+label { display: inline-block; margin-right: 1rem; }
+input, select, button { padding: 0.4rem 0.6rem; margin: 0.2rem 0; }
+
+#message.ok { color: #2e7d32; }
+#message.error { color: #c62828; }
+
+/* Memory map: one flex row, each segment grows proportionally to its size */
+/* Memory bar looks like a RAM module: dark "chip" casing, gold contact strip underneath */
+.memory-bar {
+    display: flex;
+    height: 60px;
+    padding: 4px;
+    background: #1f3b3a;
+    border: 2px solid #12302f;
+    border-radius: 6px 6px 0 0;
+    overflow: hidden;
+    gap: 2px;
+}
+.memory-bar + .ruler {
+    margin-top: 0;
+}
+
+.segment {
+    flex-basis: 0;
+    min-width: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-size: 0.75rem;
+    overflow: hidden;
+    white-space: nowrap;
+    border-radius: 3px;
+}
+
+.segment.hole {
+    background: repeating-linear-gradient(45deg, #dff3ef, #dff3ef 6px, #cfe9e4 6px, #cfe9e4 12px);
+    color: #3b6b66;
+}
+
+/* Internal fragmentation: bytes reserved inside a partition but not used by the process */
+.segment.waste {
+    background: repeating-linear-gradient(45deg, #ffd6d6, #ffd6d6 4px, #f5b5b5 4px, #f5b5b5 8px);
+    color: #a33;
+}
+
+fieldset { margin: 0.8rem 0; }
+#logList {
+    max-height: 160px;      /* scrolls after about 6 entries */
+    overflow-y: auto;
+    margin: 0;
+    padding: 0.5rem 0.5rem 0.5rem 1.5rem;
+    border: 1px solid #ddd;
+    border-radius: 4px;
+    background: #fafafa;
+    font-size: 0.85rem;
+}
+
+/* Validation */
+#setupMessage { color: #c62828; min-height: 1.2em; margin: 0.5rem 0 0; }
+.invalid { outline: 2px solid #c62828; outline-offset: 2px; border-radius: 4px; }
+
+/* Processes section */
+.hint { margin-left: 1rem; color: #666; font-size: 0.9rem; }
+
+#processTable { border-collapse: collapse; width: 100%; margin-top: 0.4rem; }
+#processTable th, #processTable td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #eee; }
+#processTable th { background: #fafafa; font-size: 0.85rem; }
+#processTable td.empty { color: #888; font-style: italic; }
+.swatch { display: inline-block; width: 0.8rem; height: 0.8rem; border-radius: 2px; margin-right: 0.4rem; }
+
+/* Strategy comparison */
+.strategy-card { margin-bottom: 1.2rem; }
+.strategy-card h3 { margin: 0 0 0.4rem; }
+.strategy-stats { margin: 0.4rem 0 0; font-size: 0.85rem; color: #444; }
+.strategy-holes { margin: 0.2rem 0 0; font-size: 0.85rem; color: #666; }
+
+.legend { font-size: 0.85rem; color: #555; }
+.legend .key { display: inline-block; width: 0.9rem; height: 0.9rem; margin: 0 0.3rem 0 0.8rem; vertical-align: -2px; border: 1px solid #999; }
+.legend .key.process { background: #4e79a7; }
+.legend .key.waste { background: repeating-linear-gradient(45deg, #ffd6d6, #ffd6d6 3px, #f5b5b5 3px, #f5b5b5 6px); }
+.legend .key.hole { background: repeating-linear-gradient(45deg, #f4f4f4, #f4f4f4 3px, #e6e6e6 3px, #e6e6e6 6px); }
+
+.chip { display: inline-block; padding: 0 0.4rem; margin-right: 0.25rem; border-radius: 3px; font-size: 0.75rem; background: #e3f1e5; color: #2e7d32; }
+.chip.no { background: #fbe4e4; color: #c62828; }
+
+/* Report comparison */
+#reportTable { border-collapse: collapse; width: 100%; }
+#reportTable th, #reportTable td { text-align: left; padding: 0.4rem 0.6rem; border-bottom: 1px solid #eee; }
+#reportTable th { background: #fafafa; font-size: 0.85rem; }
+#reportTable td.best { background: #e3f1e5; color: #2e7d32; font-weight: 600; }
+
+/* Learning-friendly additions */
+.intro { color: #444; line-height: 1.5; }
+.step-help { margin: 0 0 0.6rem; color: #666; font-size: 0.9rem; }
+
+.glossary { margin-bottom: 1.5rem; padding: 0.6rem 1rem; background: #f3f7fb; border: 1px solid #cfe0f1; border-radius: 8px; }
+.glossary summary { cursor: pointer; font-weight: 600; }
+.glossary dt { font-weight: 600; margin-top: 0.6rem; }
+.glossary dd { margin: 0.1rem 0 0 1rem; color: #444; }
+
+.tip { padding: 0.5rem 0.8rem; background: #fff8e1; border-left: 4px solid #f2b705; border-radius: 4px; font-size: 0.9rem; }
+.tip::before { content: "Tip: "; font-weight: 600; }
+
+.strategy-desc { margin: 0 0 0.5rem; font-size: 0.85rem; color: #555; }
+.strategy-event { margin: 0.4rem 0 0; padding: 0.35rem 0.6rem; font-size: 0.85rem; border-radius: 4px; background: #f4f4f4; }
+.strategy-event.ok { background: #e3f1e5; }
+.strategy-event.fail { background: #fbe4e4; }
+.strategy-event.info { background: #e8f0fb; }
+
+/* Newly placed process pulses so you can spot where each strategy put it */
+@keyframes pulse {
+    0%, 100% { box-shadow: inset 0 0 0 0 #000; }
+    50% { box-shadow: inset 0 0 0 4px #000; }
+}
+.segment.just-placed { animation: pulse 1s ease-in-out 3; }
+
+th[title] { cursor: help; }
+
+/* Address ruler under each bar, like the gold contacts of a RAM stick */
+.ruler {
+    position: relative;
+    height: 22px;
+    margin-bottom: 0.2rem;
+    background: repeating-linear-gradient(90deg, #d9b44a 0, #d9b44a 5px, #b8942f 5px, #b8942f 7px);
+    border: 2px solid #12302f;
+    border-top: none;
+    border-radius: 0 0 6px 6px;
+    font-size: 0.7rem;
+    color: #3a2f08;
+}
+.ruler span { position: absolute; top: 3px; padding: 0 3px; background: rgba(255, 244, 205, 0.9); border-radius: 2px; transform: translateX(-50%); }
+.ruler span:first-child { transform: none; }
+.ruler span:last-child { transform: translateX(-100%); }
+
+/* Strategy card stats */
+.stat-tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 0.5rem; margin-top: 0.6rem; }
+.stat { display: flex; flex-direction: column; padding: 0.4rem 0.6rem; background: #f3f9f8; border: 1px solid #d5e8e5; border-radius: 8px; cursor: help; }
+.stat-value { font-size: 1.15rem; font-weight: 700; color: #1d5c63; }
+.stat-label { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: #5b7a77; }
+
+.meter { position: relative; height: 16px; margin-top: 0.6rem; background: #e3eeec; border-radius: 8px; overflow: hidden; }
+.meter-fill { height: 100%; background: linear-gradient(90deg, #2a9d8f, #4cc3b3); transition: width 0.3s; }
+.meter span { position: absolute; inset: 0; text-align: center; font-size: 0.7rem; line-height: 16px; color: #12302f; }
+
+.hole-list { display: flex; flex-wrap: wrap; align-items: center; gap: 0.35rem; margin-top: 0.6rem; }
+.hole-list-title { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: #5b7a77; margin-right: 0.3rem; }
+.hole-chip { padding: 0.15rem 0.55rem; font-size: 0.8rem; background: #fff; border: 1px dashed #7fb8b0; border-radius: 999px; color: #2f5551; }
+.hole-chip b { margin-left: 0.3rem; color: #1d5c63; }
+.hole-chip.none { border-style: solid; color: #888; }
+
+/* Logs (narrow) and Report (wide) in one row; stacks on small screens */
+.row { display: grid; grid-template-columns: minmax(240px, 1fr) minmax(0, 2fr); gap: 1.5rem; align-items: start; }
+.row > section { margin-bottom: 1.5rem; min-width: 0; }
+.row > section[hidden] { display: none; }
+.table-scroll { overflow-x: auto; }
+#logList { max-height: 260px; }
+
+@media (max-width: 800px) {
+    .row { grid-template-columns: 1fr; }
+}
